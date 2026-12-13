@@ -29,14 +29,36 @@ class _DesignGalleryState extends State<DesignGallery> {
       systemNavigationBarDividerColor: Colors.transparent,
     ),
     child: Scaffold(
-      body: PageView.builder(
-        controller: _pageController,
-        itemCount: screenSpecs.length,
-        onPageChanged: _galleryController.showScreen,
-        itemBuilder: (context, index) => ConceptHome(
-          spec: screenSpecs[index],
-          controller: _galleryController,
-          screenIndex: index,
+      body: Focus(
+        autofocus: true,
+        onKeyEvent: (node, event) {
+          if (event is! KeyDownEvent) return KeyEventResult.ignored;
+
+          final direction = switch (event.logicalKey) {
+            LogicalKeyboardKey.arrowRight => 1,
+            LogicalKeyboardKey.arrowLeft => -1,
+            _ => 0,
+          };
+          if (direction == 0) return KeyEventResult.ignored;
+
+          final nextIndex = (_galleryController.currentScreenIndex + direction)
+              .clamp(0, screenSpecs.length - 1);
+          _pageController.animateToPage(
+            nextIndex,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+          );
+          return KeyEventResult.handled;
+        },
+        child: PageView.builder(
+          controller: _pageController,
+          itemCount: screenSpecs.length,
+          onPageChanged: _galleryController.showScreen,
+          itemBuilder: (context, index) => ConceptHome(
+            spec: screenSpecs[index],
+            controller: _galleryController,
+            screenIndex: index,
+          ),
         ),
       ),
     ),
